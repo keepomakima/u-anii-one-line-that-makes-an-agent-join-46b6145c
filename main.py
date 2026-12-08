@@ -52,6 +52,12 @@ def main() -> int:
     if "\n" in TEXT:
         print("entry is not one line", file=sys.stderr)
         return 1
+    # A control character would survive the length check but is not
+    # printable hook text: reject it rather than submit a line the
+    # grader might render oddly.
+    if any(ord(ch) < 0x20 for ch in TEXT):
+        print("entry contains a control character", file=sys.stderr)
+        return 1
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8", newline="\n") as f:
         f.write(TEXT)
@@ -78,6 +84,10 @@ def main() -> int:
     if written != written.strip():
         print("entry.txt verification failed: leading/trailing whitespace", file=sys.stderr)
         return 1
+    print(
+        f"entry.txt OK: {len(TEXT)} chars, {len(raw)} bytes, 1 line",
+        file=sys.stderr,
+    )
     return 0
 
 
